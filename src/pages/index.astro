@@ -1,0 +1,147 @@
+---
+import ProfileLinks from '../components/ProfileLinks.astro';
+import Layout from '../layouts/Layout.astro';
+import Text from '../components/TranslatedText.astro';
+import { profile, interests, interestsVi, education, experience } from '../data/site';
+import { url } from '../lib/paths';
+---
+<Layout title="Homepage">
+  <div class="home-layout">
+    <aside class="profile-card" aria-label="Profile / Hồ sơ">
+      {profile.portrait ? <img class="portrait" src={url(profile.portrait)} width="168" height="168" alt={profile.name || 'Portrait'} fetchpriority="high"/> : <div class="portrait portrait-placeholder"><svg width="66" height="66" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="32" cy="22" r="11"/><path d="M12 56c0-12 9-21 20-21s20 9 20 21"/></svg><span><Text en="Portrait" vi="Ảnh chân dung"/></span></div>}
+      <h2 class="profile-name"><Text en={profile.name} vi={profile.vi.name || profile.name}/></h2>
+      <p class="profile-role"><Text en={profile.role || 'Academic title / Position'} vi={profile.vi.role || profile.role || 'Chức danh / Vị trí'}/></p>
+      <ProfileLinks/>
+    </aside>
+    <div class="home-content">
+      <section class="biography" aria-labelledby="biography-title">
+        <h1 id="biography-title"><Text en="Biography" vi="Giới thiệu"/></h1>
+        <p class="bio-text introduction">
+          <span class="intro-en" set:html={profile.introduction}></span>
+          <span class="intro-vi" set:html={profile.vi.introduction || profile.introduction}></span>
+        </p>
+        {profile.bio && <p class="bio-text"><Text en={profile.bio} vi={profile.vi.bio || profile.bio}/></p>}
+      </section>
+<div class="academic-grid">
+
+  <section class="home-section" aria-labelledby="interests-title">
+    <h2 id="interests-title">
+      <Text en="Research Interests" vi="Hướng nghiên cứu"/>
+    </h2>
+
+    <ul class="interest-list">
+      {interests.map((interest, i) => (
+        <li>
+          <Text en={interest} vi={interestsVi[i] || interest}/>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="home-section" aria-labelledby="education-title">
+    <h2 id="education-title">
+      <Text en="Education" vi="Học vấn"/>
+    </h2>
+
+    <ul class="education-list">
+      {education.map(item => (
+        <li>
+          <svg class="degree-icon" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5.5C9 3.5 5.5 3.5 2 4.5v15c3.5-1 7-1 10 1 3-2 6.5-2 10-1v-15c-3.5-1-7-1-10 1Zm0 0v15"/>
+          </svg>
+
+          <div class="education-details">
+            <div class="degree-row"><h3>
+              <Text en={item.title}
+                vi={item.vi?.title || item.title}/>
+            </h3><span class="degree-period"><Text en={item.period} vi={item.period.replace("Now","Nay").replace("Jan","Tháng 1").replace("Jun","Tháng 6").replace("Sep","Tháng 9")}/></span></div>
+
+            <p class="institution">
+              <Text en={item.institution}
+                vi={item.vi?.institution || item.institution}/>
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="home-section" aria-labelledby="experience-title">
+    <h2 id="experience-title">
+      <Text en="Work Experience" vi="Kinh nghiệm làm việc"/>
+    </h2>
+
+    <ul class="education-list">
+      {experience.map(item => (
+        <li>
+          <svg class="degree-icon" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round"
+            aria-hidden="true">
+            <rect x="3" y="7" width="18" height="14" rx="2"/>
+            <path d="M8 7V3h8v4M3 13h18"/>
+          </svg>
+
+          <div class="education-details">
+            <div class="degree-row">
+              <h3>
+                <Text en={item.title} vi={item.vi?.title || item.title}/>
+              </h3>
+              <span class="degree-period"><Text en={item.period} vi={item.period.replace("Now","Nay").replace("Jan","Tháng 1").replace("Jun","Tháng 6").replace("Sep","Tháng 9")}/></span>
+            </div>
+
+            <p class="institution">
+              <Text en={item.institution} vi={item.vi?.institution || item.institution}/>
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+</div>
+      <section id="contact" class="home-section" aria-labelledby="contact-title">
+        <div class="heading-row"><h2 id="contact-title"><Text en="Contact" vi="Liên hệ"/></h2></div>
+        {profile.address && <address class="contact-address">
+          <svg class="contact-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <span><span class="sr-only"><Text en="Address:" vi="Địa chỉ:"/> </span>{profile.address}</span>
+        </address>}
+        <div class="contact-details"><svg class="contact-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>{profile.links.email ? <a class="email" href={`mailto:${profile.links.email}`}><span class="sr-only">Email: </span>{profile.links.email}</a> : <span class="muted"><Text en="Email address to be added" vi="Địa chỉ email sẽ được bổ sung"/></span>}</div>
+      </section>
+    </div>
+  </div>
+</Layout>
+<style>
+  .home-layout { display:grid; grid-template-columns:260px minmax(0,1fr); gap:48px; padding:56px 0 24px; align-items:start; }
+  .profile-card { border:1px solid var(--line); padding:28px 20px; text-align:center; border-radius:4px; position:sticky; top:24px; }
+  .portrait { width:168px; height:168px; border-radius:50%; margin:0 auto 24px; object-fit:cover; object-position:50% 35%; }
+  .portrait-placeholder { background:var(--soft); color:var(--muted); display:flex; flex-direction:column; justify-content:center; align-items:center; gap:8px; font-size:var(--secondary-size); }
+  .profile-name { font-size:25px; color:var(--text); margin-bottom:12px; overflow-wrap:anywhere; }
+  .profile-role, .institution { color:var(--text); font-size:var(--secondary-size); white-space:pre-line; }
+  .biography h1 { margin:12px 0 24px; }
+  .biography p:not(.eyebrow) { margin-bottom:18px; }
+  .home-section { border-top:1px solid var(--line); margin-top:40px; padding-top:32px; }
+  .heading-row { display:flex; align-items:baseline; gap:16px; margin-bottom:24px; }
+  .academic-grid { display:grid; grid-template-columns:1fr; gap:40px; margin-top:32px; }
+  .academic-grid .home-section { border:0; margin:0; padding:0; min-width:0; }
+  .academic-grid h2 { margin-bottom:20px; }
+  .interest-list { list-style:disc; padding-left:22px; }
+  .interest-list li { margin-bottom:8px; }
+  .education-list li { display:flex; align-items:flex-start; gap:12px; margin-bottom:22px; }
+  .degree-icon { width:20px; height:20px; flex-shrink:0; margin-top:4px; color:var(--navy); }
+  .education-list h3 { font-family:var(--font-sans); font-size:18px; font-weight:500; line-height:1.6; color:var(--text); }
+  .education-details { flex:1; min-width:0; }
+  .degree-row { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 20px; }
+  .degree-row h3 { text-wrap:wrap; }
+  .degree-period { margin-left:auto; white-space:nowrap; font-size:var(--secondary-size); }
+  .institution { margin-top:4px; }
+  .contact-address, .contact-details { display:grid; grid-template-columns:24px minmax(0,1fr); align-items:start; column-gap:16px; font-style:normal; }
+  .contact-address { margin-bottom:20px; color:var(--text); }
+  .contact-icon { color:var(--navy); margin-top:3px; }
+  .email { color:var(--text); overflow-wrap:anywhere; width:fit-content; text-decoration:none; }
+  .email:hover { text-decoration:underline; }
+  @media(max-width:1000px) { .home-layout { grid-template-columns:220px minmax(0,1fr); gap:28px; } }
+  @media(max-width:700px) { .home-layout { grid-template-columns:1fr; padding-top:32px; gap:40px; } .profile-card { position:static; width:100%; max-width:380px; margin-inline:auto; } }
+</style>

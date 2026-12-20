@@ -1,0 +1,75 @@
+---
+import { readFile } from 'node:fs/promises';
+import { resolve, sep } from 'node:path';
+import { Code } from 'astro:components';
+import { createSatteriMarkdownProcessor } from '@astrojs/markdown-satteri';
+import { transform } from 'ultrahtml';
+import sanitize from 'ultrahtml/transformers/sanitize';
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
+interface Props { path: string }
+type Source = string | string[];
+type Output = { text?: Source; data?: Record<string, Source>; traceback?: string[] };
+type Cell = { cell_type: string; source: Source; execution_count?: number; outputs?: Output[] };
+const root = resolve('public/files/code');
+const file = resolve('public', Astro.props.path);
+if (!file.startsWith(root + sep)) throw new Error('Notebook must be inside public/files/code');
+const notebook: { cells: Cell[] } = JSON.parse(await readFile(file, 'utf8'));
+const text = (value: Source = '') => Array.isArray(value) ? value.join('') : value;
+const markdown = await createSatteriMarkdownProcessor({ syntaxHighlight: false });
+const clean = (html: string) => transform(html, [sanitize({
+  allowElements: ['p','br','hr','h2','h3','h4','h5','h6','strong','em','del','blockquote','ul','ol','li','pre','code','a','table','thead','tbody','tr','th','td','sup','sub','span','div'],
+  allowAttributes: { href: ['a'], title: ['a'], colspan: ['td','th'], rowspan: ['td','th'] },
+})]);
+async function renderMarkdown(source: string) {
+  const formulas: string[] = [];
+  // Preserve code spans/fences; render only math outside them.
+  const prepared = source.replace(/```[\s\S]*?```|`[^`\n]*`|\$\$([\s\S]*?)\$\$|(?<!\\)\$([^$\n]+)\$/g, (match, block, inline) => {
+    if (block === undefined && inline === undefined) return match;
+    const index = formulas.push(katex.renderToString(block ?? inline, { displayMode: block !== undefined, throwOnError: false, trust: false, strict: false })) - 1;
+    return `NOTEBOOKMATHPLACEHOLDER${index}END`;
+  }).replace(/^(#{1,6})(?=[^#\s])/gm, '$1 ');
+  const html = await clean((await markdown.render(prepared)).code.replace(/<h1\b/g, '<h2').replace(/<\/h1>/g, '</h2>'));
+  return html.replace(/NOTEBOOKMATHPLACEHOLDER(\d+)END/g, (_, index) => formulas[Number(index)]);
+}
+const cells = await Promise.all(notebook.cells.map(async cell => ({ ...cell,
+  html: cell.cell_type === 'markdown' ? await renderMarkdown(text(cell.source)) : '',
+  outputs: await Promise.all((cell.outputs || []).map(async output => ({ ...output,
+    html: output.data?.['text/html'] ? await clean(text(output.data['text/html'])) : '',
+  }))),
+})));
+---
+<div class="notebook" aria-label="Notebook">
+  {cells.map((cell, index) => <section class="cell" id={`cell-${index + 1}`}>
+    {cell.cell_type === 'markdown' ? <div class="markdown" set:html={cell.html}/> : <>
+      <p class="cell-label">{cell.cell_type === 'code' ? `In [${cell.execution_count ?? ' '}]` : 'Raw'}</p>
+      <Code code={text(cell.source)} lang={cell.cell_type === 'code' ? 'python' : 'text'} theme="css-variables"/>
+    </>}
+    {cell.outputs.map(output => <div class="output">
+      {output.data?.['image/png'] ? <img src={`data:image/png;base64,${text(output.data['image/png']).replace(/\s/g, '')}`} alt={`Notebook output — cell ${index + 1}`} loading="lazy"/> : output.html ? <div class="table-output" tabindex="0" role="region" aria-label={`Output cell ${index + 1}`} set:html={output.html}/> : <pre tabindex="0" role="region" aria-label={`Output cell ${index + 1}`}>{text(output.text || output.data?.['text/plain'] || output.traceback || '').replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '')}</pre>}
+    </div>)}
+  </section>)}
+</div>
+<style>
+.notebook { font-family:var(--font-sans); font-size:16px; line-height:1.6; min-width:0; --astro-code-color-text:var(--text); --astro-code-color-background:var(--soft); --astro-code-token-keyword:var(--navy); --astro-code-token-string:var(--navy); --astro-code-token-comment:var(--muted); }
+.cell { margin-bottom:28px; min-width:0; }
+.cell-label { color:var(--muted); font:13px var(--font-mono); margin-bottom:8px; }
+.notebook :global(pre) { overflow:auto; max-width:100%; padding:16px; border:1px solid var(--line); font-size:14px; line-height:1.65; }
+.output { margin-top:12px; }
+.output pre { max-height:320px; }
+.output img { max-width:100%; height:auto; background:white; }
+.table-output { overflow:auto; }
+.notebook :global(table) { border-collapse:collapse; font-size:14px; }
+.notebook :global(th), .notebook :global(td) { padding:8px 12px; border:1px solid var(--line); text-align:right; }
+.markdown :global(p), .markdown :global(ul), .markdown :global(ol) { margin-block:12px; }
+.markdown :global(ul) { list-style:disc; padding-left:24px; }
+.markdown :global(ol) { list-style:decimal; padding-left:24px; }
+.markdown :global(h2), .markdown :global(h3), .markdown :global(h4), .markdown :global(h5), .markdown :global(h6) { font-family:var(--font-sans); color:var(--text); font-weight:600; line-height:1.4; letter-spacing:normal; text-wrap:wrap; margin-block:24px 12px; }
+.markdown :global(h2) { font-size:24px; }
+.markdown :global(h3) { font-size:20px; }
+.markdown :global(h4), .markdown :global(h5), .markdown :global(h6) { font-size:18px; }
+.markdown :global(code) { font-size:.9em; border:1px solid var(--line); border-radius:4px; padding:1px 4px; }
+.markdown :global(.katex-display) { overflow-x:auto; overflow-y:hidden; padding-block:8px; }
+.markdown :global(hr) { border:0; border-top:1px solid var(--line); margin-block:24px; }
+.markdown :global(a) { color:var(--navy); text-decoration:underline; }
+</style>

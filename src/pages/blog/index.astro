@@ -1,0 +1,13 @@
+---
+import Text from '../../components/TranslatedText.astro';
+import Layout from '../../layouts/Layout.astro';
+import FolderList from '../../components/FolderList.astro';
+import { introduction } from '../../data/academic-blog';
+---
+<Layout title="Academic Blog"><div class="article"><div class="page-intro"><h1><Text en="Academic Blog" vi="Blog học thuật"/></h1><div class="blog-introduction"><svg width="22" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M9 3v18M3 7h4M3 12h4M3 17h4M12 8h5M12 12h5"/></svg><p class="description-text"><Text en={introduction.en} vi={introduction.vi}/></p></div></div><FolderList/></div></Layout>
+
+<style>
+  .blog-introduction { display:flex; align-items:flex-start; gap:12px; margin-top:20px; }
+  .blog-introduction svg { flex-shrink:0; color:var(--navy); margin-top:3px; }
+  .blog-introduction p { margin:0; min-width:0; }
+</style>

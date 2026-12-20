@@ -1,0 +1,11 @@
+---
+import ArticleMeta from '../../components/ArticleMeta.astro';
+import Text from '../../components/TranslatedText.astro';
+import Layout from '../../layouts/Layout.astro';
+import { posts } from '../../data/academic-blog';
+import { url } from '../../lib/paths';
+export function getStaticPaths() { return posts.map(post => ({params:{slug:post.slug},props:{post}})); }
+const {post}=Astro.props;
+const readingTime = (paragraphs: string[]) => Math.max(1, Math.ceil(paragraphs.join(' ').trim().split(/\s+/).length / 200));
+---
+<Layout title={post.title} titleVi={post.vi?.title} description={post.excerpt}><article class="article pb-16"><div class="page-intro"><a class="text-link" href={url('blog/')}><Text en="← Academic Blog" vi="← Blog học thuật"/></a><p class="eyebrow mt-8"><Text en={post.category} vi={post.categoryVi}/></p><h1 class="mt-4"><Text en={post.title} vi={post.vi?.title || post.title}/></h1><ArticleMeta date={post.date} minutes={readingTime(post.paragraphs)} minutesVi={readingTime(post.vi?.paragraphs || post.paragraphs)}/><p class="description-text"><Text en={post.excerpt} vi={post.vi?.excerpt || post.excerpt}/></p></div><div class="space-y-6">{post.paragraphs.map((paragraph,i) => <p class="description-text"><Text en={paragraph} vi={post.vi?.paragraphs[i] || paragraph}/></p>)}</div></article></Layout>

@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Text from '../components/TranslatedText.astro';
+import { profile } from '../data/site';
+import cv from '../data/cv.json';
+import { url } from '../lib/paths';
+const file = url(profile.links.cv);
+---
+<Layout title="Curriculum Vitae">
+  <div class="page-intro cv-intro">
+    <h1><Text en="Curriculum vitae" vi="Sơ yếu lý lịch"/></h1>
+    {profile.links.cv && <div class="cv-meta">
+      <p class="muted text-sm"><Text en="Last update" vi="Cập nhật lần cuối"/>: <time datetime={cv.updated}>{cv.updated}</time></p>
+      <a class="text-link" href={file} target="_blank" rel="noopener noreferrer"><Text en="Open CV.pdf" vi="Mở CV.pdf"/> ↗</a>
+    </div>}
+  </div>
+  {profile.links.cv && <>
+    <object class="cv-viewer" data={file} type="application/pdf" aria-label="Curriculum vitae PDF"><p><Text en="Your browser cannot preview this PDF." vi="Trình duyệt không hỗ trợ xem PDF trực tiếp."/> <a class="text-link" href={file}><Text en="Open CV.pdf" vi="Mở CV.pdf"/></a></p></object>
+  </>}
+</Layout>
+<style>
+.cv-intro { max-width:none; }
+.cv-meta { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:24px; }
+.cv-meta p { margin:0; }
+.cv-meta a { flex-shrink:0; }
+.cv-viewer { display:block; width:100%; height:80vh; min-height:500px; border:1px solid var(--line); } @media(max-width:640px) { .cv-viewer { min-height:420px; height:65vh; } }</style>

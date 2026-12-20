@@ -1,0 +1,70 @@
+
+---
+import Text from '../components/TranslatedText.astro';
+import Layout from '../layouts/Layout.astro';
+import PublicationCard from '../components/PublicationCard.astro';
+import DissertationCard from '../components/DissertationCard.astro';
+
+import { publications } from '../data/publications';
+import { dissertations } from '../data/dissertations';
+
+const timestamp = (date: string) => Date.parse(date) || 0;
+
+const years = [...new Set(publications.map(p => p.year))].sort((a,b) => Number(b)-Number(a));
+
+const sorted = [...publications].sort((a,b) => timestamp(b.date) - timestamp(a.date));
+
+const dissertationYears = [...new Set(dissertations.map(p => p.year))].sort((a,b) => Number(b)-Number(a));
+
+const sortedDissertations = [...dissertations].sort((a,b) => timestamp(b.date) - timestamp(a.date));
+---
+
+<Layout title="Publications">
+
+  <div class="page-intro">
+    <h1><Text en="Publications" vi="Công bố khoa học"/></h1>
+  </div>
+
+  <h2 class="category-heading">
+    <Text en="Journal Articles" vi="Bài báo khoa học"/>
+  </h2>
+
+  {years.map(year => (
+    <section class="publication-year">
+
+      <h2 class="year-heading">{year}</h2>
+
+      {sorted
+        .filter(p => p.year === year)
+        .map(publication => <PublicationCard publication={publication}/>)}
+
+    </section>
+  ))}
+
+  <h2 class="category-heading">
+    <Text en="Dissertations" vi="Luận văn và luận án"/>
+  </h2>
+
+  {dissertationYears.map(year => (
+    <section class="publication-year">
+
+      <h2 class="year-heading">{year}</h2>
+
+      {sortedDissertations
+        .filter(p => p.year === year)
+        .map(dissertation => <DissertationCard dissertation={dissertation}/>)}
+
+    </section>
+  ))}
+
+</Layout>
+
+<style>
+  .publication-year { border:1px solid var(--line); border-radius:8px; padding:20px 24px; margin-bottom:28px; }
+
+  .year-heading { font-size:22px; font-weight:600; color:var(--navy); margin:0; padding-bottom:12px; border-bottom:1px solid var(--line); }
+
+  .publication-year :global(article:last-child) { border-bottom:none; padding-bottom:8px; }
+
+  .category-heading { font-size:26px; font-weight:600; color:var(--navy); margin:36px 0 20px; }
+</style>

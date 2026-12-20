@@ -1,0 +1,6 @@
+---
+import Text from '../components/TranslatedText.astro';
+import Layout from '../layouts/Layout.astro';
+import {url} from '../lib/paths';
+---
+<Layout title="Page not found" noindex><div class="page-intro"><p class="eyebrow"><Text en="404 · Page not found" vi="404 · Không tìm thấy trang"/></p><h1 class="mt-4"><Text en="A different direction." vi="Trang không tồn tại."/></h1><p><Text en="The page you’re looking for isn’t here. Return home or search the website to find your way." vi="Trang bạn đang tìm không tồn tại. Hãy về trang chủ hoặc tìm kiếm trên website."/></p><div class="flex gap-4 mt-8"><a class="button" href={url()}><Text en="Homepage" vi="Trang chủ"/></a><a class="button secondary" href={url('search/')}><Text en="Search" vi="Tìm kiếm"/></a></div></div></Layout>

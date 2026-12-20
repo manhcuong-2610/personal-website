@@ -1,0 +1,39 @@
+
+---
+import Text from '../components/TranslatedText.astro';
+import Layout from '../layouts/Layout.astro';
+import PresentationCard from '../components/PresentationCard.astro';
+import { presentations } from '../data/presentations';
+
+const years = [...new Set(presentations.map(p => p.date.slice(0,4)))].sort((a,b) => Number(b)-Number(a));
+
+const timestamp = (date: string) => Date.parse(date) || 0;
+
+const sorted = [...presentations].sort((a,b) => timestamp(b.date) - timestamp(a.date));
+---
+
+<Layout title="Presentations">
+
+  <div class="page-intro">
+    <h1><Text en="Presentations" vi="Thuyết trình"/></h1>
+  </div>
+
+  {years.map(year => (
+    <section class="presentation-year">
+
+      <h2 class="year-heading">{year}</h2>
+
+      {sorted
+        .filter(p => p.date.slice(0,4) === year)
+        .map(presentation => <PresentationCard presentation={presentation}/>)}
+
+    </section>
+  ))}
+
+</Layout>
+
+<style>
+  .presentation-year { border:1px solid var(--line); border-radius:8px; padding:20px 24px; margin-bottom:28px; }
+  .year-heading { font-size:22px; font-weight:600; color:var(--navy); margin:0; padding-bottom:12px; border-bottom:1px solid var(--line); }
+  .presentation-year :global(article:last-child) { border-bottom:none; padding-bottom:8px; }
+</style>

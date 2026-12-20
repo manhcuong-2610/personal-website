@@ -1,0 +1,47 @@
+---
+import LanguageSwitch from './LanguageSwitch.astro';
+import Text from './TranslatedText.astro';
+import { profile, navigation } from '../data/site';
+import { url } from '../lib/paths';
+
+const path = Astro.url.pathname.replace(/\/$/, '');
+---
+<header class="site-header container">
+  <a class="wordmark" href={url()} aria-label="Homepage"><Text en={profile.initials || 'Academic'} vi={'Mạnh Cường Nguyễn'}/></a>
+  <nav id="navigation" aria-label="Main navigation">
+    {navigation.map(([label,href,vi]) => <a href={url(href)} aria-current={path === url(href).replace(/\/$/, '') ? 'page' : undefined}><Text en={label} vi={vi}/></a>)}
+  </nav>
+  <div class="controls">
+    <LanguageSwitch/>
+    <a class="icon-control" href={url('search/')} data-open-search aria-haspopup="dialog" aria-controls="search-dialog" aria-label="Search website"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></a>
+    <button id="theme-toggle" class="icon-control" aria-label="Switch to dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg></button>
+    <button id="menu-toggle" class="icon-control menu-toggle" aria-label="Open navigation" aria-controls="navigation" aria-expanded="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+<script>
+  const themeButton = document.querySelector<HTMLButtonElement>('#theme-toggle')!;
+  const syncTheme = () => { const dark = document.documentElement.dataset.theme === 'dark'; themeButton.setAttribute('aria-pressed',String(dark)); themeButton.setAttribute('aria-label',`Switch to ${dark ? 'light' : 'dark'} mode`); };
+  syncTheme();
+  themeButton.addEventListener('click', () => { const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = theme; try { localStorage.setItem('theme',theme); } catch {} syncTheme(); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => { let saved; try { saved = localStorage.getItem('theme'); } catch {} if (!saved) { document.documentElement.dataset.theme = event.matches ? 'dark' : 'light'; syncTheme(); } });
+  const menu = document.querySelector<HTMLButtonElement>('#menu-toggle')!;
+  const nav = document.querySelector<HTMLElement>('#navigation')!;
+  function closeMenu() { menu.setAttribute('aria-expanded','false'); menu.setAttribute('aria-label','Open navigation'); nav.classList.remove('is-open'); }
+  menu.addEventListener('click', () => { const open = menu.getAttribute('aria-expanded') !== 'true'; menu.setAttribute('aria-expanded',String(open)); menu.setAttribute('aria-label',open ? 'Close navigation' : 'Open navigation'); nav.classList.toggle('is-open',open); });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { closeMenu(); menu.focus(); } });
+</script>
+<style>
+  .site-header { width:min(1400px,calc(100% - 48px)); max-width:1400px; display:flex; align-items:center; gap:20px; min-height:84px; border-bottom:1px solid var(--line); position:relative; }
+  .wordmark { font-family:var(--font-serif); font-size:22px; margin-right:auto; text-decoration:none; white-space:nowrap; }
+  nav { display:flex; align-items:center; gap:3px; }
+  nav a { font-size:16px; color:var(--text); text-decoration:none; padding:6px 9px; white-space:nowrap; }
+  nav a:hover { background:var(--soft); color:var(--navy); }
+  nav a[aria-current] { background:var(--navy); color:var(--bg); }
+  nav a:active { transform:translateY(1px); }
+  .controls { display:flex; align-items:center; gap:4px; }
+  .icon-control { padding:8px; color:var(--text); display:flex; border-radius:3px; }
+  .icon-control:hover { background:var(--soft); color:var(--navy); }
+  .menu-toggle { display:none; }
+  @media(max-width:1279px) { .site-header { min-height:76px; } .menu-toggle { display:flex; } nav { display:none; position:absolute; top:100%; left:0; right:0; padding:16px; background:var(--bg); border:1px solid var(--line); z-index:20; } nav.is-open { display:flex; flex-direction:column; align-items:stretch; gap:4px; } }
+  @media(max-width:600px) { .site-header { width:calc(100% - 32px); gap:8px; } .wordmark { font-size:18px; white-space:normal; min-width:0; } .controls { flex-shrink:0; gap:0; } .icon-control { padding:6px; } }
+</style>

@@ -1,0 +1,34 @@
+---
+import { profile } from '../data/site';
+import Text from './TranslatedText.astro';
+const rows = [
+  { label: profile.location, vi: profile.vi.location || profile.location, href: '', icon: 'location' },
+  { label: profile.institution, vi: profile.vi.institution || profile.institution, href: '', icon: 'institution' },
+  ...Object.entries(profile.links).filter(([key, href]) => key !== 'cv' && href.trim()).map(([key, href]) => ({
+    label: ({ scholar: 'Google Scholar', linkedin: 'LinkedIn', github: 'GitHub', orcid: 'ORCID', researchGate: 'ResearchGate', email: 'Email' } as Record<string, string>)[key],
+    vi: '', href: key === 'email' ? `mailto:${href}` : href, icon: key,
+  })),
+].filter(row => row.label);
+---
+{rows.length > 0 && <ul class="profile-list">
+  {rows.map(row => <li>
+    <span class:list={['icon', { orcid: row.icon === 'orcid', linkedin: row.icon === 'linkedin' }]} aria-hidden="true">
+      {row.icon === 'location' ? <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 10a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>
+      : row.icon === 'institution' ? <svg viewBox="0 0 24 24"><path d="m12 2 10 5v2H2V7Zm-8 9h3v8H4Zm6 0h4v8h-4Zm7 0h3v8h-3ZM2 20h20v2H2Z"/></svg>
+      : row.icon === 'email' ? <svg viewBox="0 0 24 24"><path d="M2 4h20v3l-10 6L2 7Zm0 5 10 6 10-6v11H2Z"/></svg>
+      : row.icon === 'scholar' ? <svg viewBox="0 0 24 24"><path d="m12 2 12 7-12 7L0 9Zm-6 12 6 3.5 6-3.5v5c-4 3-8 3-12 0Z"/></svg>
+      : row.icon === 'github' ? <svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6A4.7 4.7 0 0 1 5.6 9c-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2a4.7 4.7 0 0 1 1.2 3.3c0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v2.8c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+      : row.icon === 'orcid' ? <span class="id-mark">iD</span> : row.icon === 'researchGate' ? <span class="rg-mark">Rᴳ</span> : <span class="in-mark">in</span>}
+    </span>
+    {row.href ? <a href={row.href}><Text en={row.label} vi={row.vi || row.label}/></a> : <span class="muted"><Text en={row.label} vi={row.vi || row.label}/></span>}
+  </li>)}
+</ul>}
+<style>
+.profile-list { border-top:1px solid var(--line); margin-top:24px; padding-top:22px; text-align:left; display:grid; gap:12px; font-size:var(--secondary-size); }
+li { display:flex; align-items:flex-start; gap:12px; overflow-wrap:anywhere; }
+.icon { width:16px; height:20px; flex-shrink:0; color:var(--muted); display:flex; align-items:center; }
+svg { width:15px; height:15px; fill:currentColor; }
+a { color:var(--text); text-decoration:none; } a:hover { color:var(--navy); text-decoration:underline; }
+.id-mark { background:#a6ce39; color:#152000; border-radius:50%; width:16px; height:16px; text-align:center; font-size:10px; line-height:16px; font-weight:500; }
+.in-mark { background:#087eae; color:white; width:15px; height:15px; text-align:center; line-height:15px; font-size:11px; font-weight:500; }
+</style>

@@ -1,0 +1,30 @@
+---
+import Text from './TranslatedText.astro';
+import { topics } from '../data/academic-blog';
+import { url } from '../lib/paths';
+---
+<ul class="folders" aria-label="Academic Blog topics">
+  {topics.map(topic => <li><a data-color={topic.color || 'blue'} href={url(`blog/topics/${topic.slug}/`)}>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Z"/></svg>
+    <span><Text en={topic.title} vi={topic.vi?.title || topic.title}/></span>
+    <span class="count"><Text en={`${topic.posts.length} ${topic.posts.length === 1 ? "note" : "notes"}`} vi={`${topic.posts.length} bài viết`}/></span>
+  </a></li>)}
+</ul>
+<style>
+  [data-color='blue'] { --folder-bg:#edf3fb; --folder-hover:#e3edfa; --folder-accent:#315e92; }
+  [data-color='teal'] { --folder-bg:#edf6f2; --folder-hover:#e0f0e9; --folder-accent:#276c59; }
+  [data-color='amber'] { --folder-bg:#faf4e9; --folder-hover:#f5ead5; --folder-accent:#886019; }
+  [data-color='violet'] { --folder-bg:#f3eff9; --folder-hover:#ebe4f5; --folder-accent:#73529a; }
+  :global([data-theme='dark']) [data-color='blue'] { --folder-bg:#1c293b; --folder-hover:#24364d; --folder-accent:#9bbde8; }
+  :global([data-theme='dark']) [data-color='teal'] { --folder-bg:#1b302c; --folder-hover:#244039; --folder-accent:#8bcbb5; }
+  :global([data-theme='dark']) [data-color='amber'] { --folder-bg:#322c21; --folder-hover:#443a28; --folder-accent:#dfbd7d; }
+  :global([data-theme='dark']) [data-color='violet'] { --folder-bg:#2c253b; --folder-hover:#3b304e; --folder-accent:#c2a8e3; }
+  .folders { display:flex; flex-direction:column; gap:12px; }
+  a { display:flex; align-items:center; gap:18px; padding:22px 24px; background:var(--folder-bg); border:1px solid transparent; border-radius:10px; text-decoration:none; transition:background .2s,border-color .2s; }
+  a:hover { border-color:var(--folder-accent); background:var(--folder-hover); }
+  a:active { transform:translateY(1px); }
+  svg { flex-shrink:0; color:var(--folder-accent); }
+  a>span:first-of-type { font-weight:500; }
+  .count { margin-left:auto; font-size:var(--secondary-size); color:var(--muted); white-space:nowrap; }
+  @media(max-width:480px) { a { padding:18px 16px; gap:12px; } }
+</style>

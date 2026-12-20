@@ -1,0 +1,41 @@
+---
+import SearchPanel from './SearchPanel.astro';
+import Text from './TranslatedText.astro';
+---
+<dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="search-content">
+    <div class="search-heading"><h2 id="search-title"><Text en="Search" vi="Tìm kiếm"/></h2>
+      <button type="button" class="close-search" aria-label="Close search"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="currentColor"/><path d="m14 14 12 12m0-12L14 26" stroke="var(--bg)" stroke-width="4"/></svg></button>
+    </div>
+    <SearchPanel id="overlay-query"/>
+  </div>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#search-dialog')!;
+  let opener: HTMLElement | null = null;
+  let previousOverflow = '';
+  document.querySelectorAll<HTMLAnchorElement>('[data-open-search]').forEach(link => link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (dialog.open) return;
+    opener = link;
+    previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialog.showModal();
+    dialog.querySelector('input')!.focus();
+  }));
+  dialog.querySelector('.close-search')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); dialog.close(); }
+  });
+  dialog.addEventListener('close', () => { document.body.style.overflow = previousOverflow; opener?.focus(); });
+</script>
+<style>
+  dialog { position:fixed; inset:0; width:100%; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:var(--bg); color:var(--text); overflow-y:auto; }
+  dialog::backdrop { background:var(--bg); }
+  .search-content { width:calc(100% - 64px); max-width:1100px; margin:72px auto 0; }
+  .search-heading { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:24px; }
+  .close-search { color:var(--muted); padding:4px; display:flex; transition:color .2s; }
+  .close-search:hover { color:var(--navy); }
+  @media(max-width:640px) { .search-content { width:calc(100% - 40px); margin-top:32px; } }
+</style>

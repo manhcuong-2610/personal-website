@@ -1,0 +1,69 @@
+---
+import { url } from '../lib/paths';
+interface Props { id: string; syncUrl?: boolean }
+const { id, syncUrl = false } = Astro.props;
+---
+<site-search data-index={url('full-search.json')} data-base={url()} data-sync-url={String(syncUrl)}>
+  <form role="search"><div class="search-field"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id={id} type="search" name="q" aria-label="Search website" placeholder="Type something ..." autocomplete="off"/><button type="button" class="clear-search" hidden>Clear</button></div></form>
+  <p role="status" class="muted text-sm mt-5"></p><ul class="results"></ul>
+</site-search>
+<script>
+  type Lang = 'en' | 'vi';
+  type Entry = {href:string; title:Record<Lang,string>; section:Record<Lang,string>; en:string; vi:string};
+  const cache = new Map<string,Promise<Entry[]>>();
+  function getIndex(path:string) {
+    if(!cache.has(path)) cache.set(path,fetch(path).then(r=>{if(!r.ok) throw Error('Index unavailable');return r.json() as Promise<Entry[]>;}).catch(e=>{cache.delete(path);throw e;}));
+    return cache.get(path)!;
+  }
+  const norm = (s:string)=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
+  const words = (s:string)=>norm(s).match(/[\p{L}\p{N}]+/gu)||[];
+  function highlight(node:HTMLElement, text:string, terms:string[]) {
+    for(const part of text.split(/([\p{L}\p{N}\p{M}]+)/u)) {
+      if(terms.some(t=>norm(part).startsWith(t)) && words(part).length) {const mark=document.createElement('mark');mark.textContent=part;node.append(mark);} else node.append(document.createTextNode(part));
+    }
+  }
+  class SiteSearch extends HTMLElement {
+    connectedCallback() {
+      const form=this.querySelector('form')!, input=this.querySelector('input')!, results=this.querySelector('ul')!, status=this.querySelector('[role="status"]')!, clear=this.querySelector<HTMLButtonElement>('.clear-search')!;
+      let revision=0, timer:ReturnType<typeof setTimeout>;
+      const lang=():Lang=>document.documentElement.lang==='vi'?'vi':'en';
+      const search=async()=>{
+        const current=++revision, query=input.value.trim(), l=lang(), vi=l==='vi', terms=words(query);
+        clear.hidden=!query; results.replaceChildren();
+        if(this.dataset.syncUrl==='true'){const u=new URL(location.href);query?u.searchParams.set('q',query):u.searchParams.delete('q');history.replaceState(null,'',u);}
+        if(!query){status.textContent='';return;}
+        if(!terms.length || terms.every(t=>t.length<2)){status.textContent=vi?'Nhập ít nhất 2 ký tự.':'Enter at least 2 characters.';return;}
+        status.textContent=vi?'Đang tìm kiếm…':'Searching…';
+        try {
+          const entries=await getIndex(this.dataset.index!); if(current!==revision)return;
+          const matches=entries.map(e=>{
+            const title=words(e.title.en+' '+e.title.vi+' '+e.section.en+' '+e.section.vi), body=words(e.en+' '+e.vi);
+            const hit=(arr:string[],t:string)=>arr.some(w=>w===t||(t.length>=3&&w.startsWith(t)));
+            const score = terms.every(t => hit(title,t) || hit(body,t)) ? terms.reduce((s,t) => s + (hit(title,t) ? 12 : hit(body,t) ? 4 : 0), 0) : 0;
+            return {e,score};
+          }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+          const unique=new Map<string,Entry>();for(const {e} of matches){const key=e.href.split('#')[0]+'|'+e.section.en;if(!unique.has(key))unique.set(key,e);}
+          const list=[...unique.values()];
+          status.textContent=list.length?(vi?`${list.length} kết quả cho “${query}”`:`${list.length} result${list.length===1?'':'s'} for “${query}”`):(vi?`Không tìm thấy kết quả cho “${query}”.`:`No results for “${query}”.`);
+          for(const e of list.slice(0,30)){
+            const li=document.createElement('li');li.className='border-b border-[var(--line)] py-6';
+            const tag=document.createElement('p');tag.className='eyebrow mb-2';tag.textContent=e.title[l];
+            const a=document.createElement('a');a.className='font-serif text-2xl hover:underline';a.href=(this.dataset.base||'/')+e.href;highlight(a,e.section[l],terms);
+            const p=document.createElement('p');p.className='muted text-sm mt-2';const body=e[l];highlight(p,body.length>260?body.slice(0,260)+'…':body,terms);li.append(tag,a,p);results.append(li);
+          }
+        }catch{if(current===revision)status.textContent=vi?'Chưa tải được chỉ mục. Hãy build lại website.':'Search index unavailable. Please rebuild the website.';}
+      };
+      const sync=()=>{const vi=lang()==='vi';input.placeholder=vi?'Nhập từ khóa...':'Type something...';input.setAttribute('aria-label',input.placeholder);clear.textContent=vi?'Xóa':'Clear';void search();};
+      form.addEventListener('submit',e=>{e.preventDefault();clearTimeout(timer);void search();});
+      input.addEventListener('input',()=>{++revision;clearTimeout(timer);results.replaceChildren();clear.hidden=!input.value;timer=setTimeout(search,180);});
+      clear.addEventListener('click',()=>{input.value='';clearTimeout(timer);void search();input.focus();});
+      document.addEventListener('languagechange',sync);
+      if(this.dataset.syncUrl==='true')input.value=new URLSearchParams(location.search).get('q')||'';
+      sync();
+    }
+  }
+  if(!customElements.get('site-search'))customElements.define('site-search',SiteSearch);
+</script>
+<style>
+site-search{display:block}.search-field{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:28px;padding:12px 16px;background:var(--bg);color:var(--muted)}.search-field:focus-within{border-color:var(--navy)}svg{flex-shrink:0}input{flex:1;min-width:0;width:100%;background:transparent;color:var(--text);font:inherit;outline:none}input::placeholder{color:var(--muted)}input::-webkit-search-cancel-button{display:none}.clear-search{font-size:14px;color:var(--muted)}.results{margin-bottom:40px}site-search :global(mark){background:#f5dc8c;color:#242424;border-radius:2px}
+</style>

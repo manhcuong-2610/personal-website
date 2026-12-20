@@ -1,0 +1,23 @@
+---
+import Text from './TranslatedText.astro';
+import type { CodeEntry } from '../data/code';
+import { url } from '../lib/paths';
+interface Props { entry: CodeEntry }
+const { entry } = Astro.props;
+---
+<article class="entry">
+  <a class="folder" href={url(`code/${entry.slug}/`)}>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Z"/></svg>
+    <h3><Text en={entry.title} vi={entry.vi?.title || entry.title}/></h3>
+  </a>
+  <p class="description-text muted text-sm mt-3"><Text en={entry.description} vi={entry.vi?.description || entry.description}/></p>
+</article>
+<style>
+.entry { padding:24px 0; border-bottom:1px solid var(--line); }
+.entry:last-child { border-bottom:0; padding-bottom:8px; }
+.folder { display:flex; align-items:baseline; gap:12px; text-decoration:none; }
+.folder svg { flex-shrink:0; align-self:flex-start; margin-top:3px; color:var(--navy); }
+.folder h3 { min-width:0; }
+.folder:hover h3 { text-decoration:underline; text-underline-offset:5px; }
+.folder:active { transform:translateY(1px); }
+</style>

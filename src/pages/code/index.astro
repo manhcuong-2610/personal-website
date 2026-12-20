@@ -1,0 +1,18 @@
+---
+import Text from '../../components/TranslatedText.astro';
+import Layout from '../../layouts/Layout.astro';
+import CodeCard from '../../components/CodeCard.astro';
+import { codeEntries } from '../../data/code';
+const years = [...new Set(codeEntries.map(entry => entry.year))];
+---
+<Layout title="Code">
+  <div class="page-intro"><h1><Text en="Code" vi="Mã nguồn"/></h1></div>
+  {years.map(year => <section class="code-year">
+    <h2 class="year-heading">{year}</h2>
+    {codeEntries.filter(entry => entry.year === year).map(entry => <CodeCard entry={entry}/>)}
+  </section>)}
+</Layout>
+<style>
+.code-year { border:1px solid var(--line); border-radius:8px; padding:20px 24px; margin-bottom:28px; }
+.year-heading { font-size:22px; font-weight:600; color:var(--navy); margin:0; padding-bottom:12px; border-bottom:1px solid var(--line); }
+</style>

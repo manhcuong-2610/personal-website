@@ -1,0 +1,48 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Text from '../../../components/TranslatedText.astro';
+import ArticleMeta from '../../../components/ArticleMeta.astro';
+import Notebook from '../../../components/Notebook.astro';
+import { codeEntries } from '../../../data/code';
+import { url } from '../../../lib/paths';
+export function getStaticPaths() {
+  return codeEntries.flatMap(entry => entry.files.map(file => ({params: {slug: entry.slug, notebook: file.slug}, props: {entry, file}})));
+}
+const {entry, file} = Astro.props;
+---
+<Layout title={file.title} titleVi={file.titleVi} description={entry.description}>
+  <div class="page-intro">
+    <a class="text-link" href={url(`code/${entry.slug}/`)}>← <Text en={entry.title} vi={entry.vi?.title || entry.title}/></a>
+    <h1 class="mt-6"><Text en={file.title} vi={file.titleVi}/></h1>
+    <ArticleMeta date={entry.date} minutes={file.minutes}/>
+    <a class="text-link" href={url(file.path)} download><Text en="Download notebook (.ipynb)" vi="Tải notebook (.ipynb)"/> ↓</a>
+  </div>
+  <p class="description-text research-note">
+    <strong class="note-label">
+      <Text en="Note:" vi="Lưu ý:"/>
+    </strong>
+    <i><Text
+      en="Please note that the interpretations and conclusions presented in this notebook are my own and may not be entirely accurate."
+      vi="Xin lưu ý rằng những nhận định và kết luận được trình bày trong notebook này là quan điểm cá nhân của tôi và có thể chưa hoàn toàn chính xác."
+    /></i>
+  </p>
+
+<Notebook path={file.path}/>
+</Layout>
+
+<style>
+  .research-note {
+    color: #b85c5c;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-top: 12px;
+    margin-bottom: 24px;
+  }
+
+  .note-label {
+    color: #a61b1b;
+    font-weight: 700;
+    font-style: italic;
+    margin-right: 6px;
+  }
+</style>

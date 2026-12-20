@@ -1,0 +1,13 @@
+# Local-only notes and browser checks
+/local-only/
+
+# Dependencies and generated output
+node_modules/
+dist/
+.astro/
+
+# Machine-specific and private files
+.env
+.env.*
+.DS_Store
+.Rhistory

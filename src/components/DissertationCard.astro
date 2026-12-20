@@ -1,0 +1,54 @@
+
+---
+import Text from './TranslatedText.astro';
+import type { Dissertation } from '../data/dissertations';
+import { url } from '../lib/paths';
+
+interface Props {
+  dissertation: Dissertation;
+}
+
+const { dissertation: p } = Astro.props;
+
+const link = (path: string) => /^https?:\/\//i.test(path) ? path : url(path);
+
+const date = p.date.length > 4
+  ? new Date(p.date).toLocaleDateString('en-GB', {month:'long', year:'numeric', timeZone:'UTC'})
+  : '';
+
+const dateVi = p.date.length > 4
+  ? new Date(p.date).toLocaleDateString('vi-VN', {month:'long', year:'numeric', timeZone:'UTC'})
+  : '';
+---
+
+<article class="border-b border-[var(--line)] py-8">
+
+  <h3>
+    <Text en={p.title} vi={p.vi?.title || p.title}/>
+  </h3>
+
+  <p class="description-text muted mt-3 text-sm">
+    <Text en={p.type} vi={p.vi?.type || p.type}/>
+  </p>
+
+  <p class="description-text text-sm mt-1">
+    <i><Text en={p.university} vi={p.vi?.university || p.university}/></i><Text en={date ? ` (${date})` : ''} vi={dateVi ? ` (${dateVi})` : ''}/>
+  </p>
+
+  <div class="dissertation-links">
+
+    {p.code && <a class="text-link" href={link(p.code)}>[Code]</a>}
+
+    {p.pdf && <a class="text-link" href={link(p.pdf)} target="_blank" rel="noopener noreferrer">[PDF]</a>}
+
+    {p.slides && <a class="text-link" href={link(p.slides)} target="_blank" rel="noopener noreferrer"><Text en="[Slides]" vi="[Tài liệu trình chiếu]"/></a>}
+
+  </div>
+
+</article>
+
+<style>
+  .dissertation-links { display:flex; flex-wrap:wrap; align-items:baseline; gap:12px; margin-top:16px; font-size:14px; }
+  .dissertation-links:empty { display:none; }
+  .dissertation-links a:hover { text-decoration:underline; }
+</style>
