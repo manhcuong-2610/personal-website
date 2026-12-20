@@ -37,7 +37,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         const script = document.createElement('script');
         script.src = 'https://gc.zgo.at/count.js';
         script.async = true;
-        script.setAttribute('data-goatcounter', 'https://YOUR-SITE.goatcounter.com/count');
+        script.setAttribute('data-goatcounter', 'https://manhcuong.goatcounter.com/count');
         if (!script.getAttribute('data-goatcounter').includes('YOUR-SITE')) {
           script.setAttribute('data-goatcounter-settings', JSON.stringify({path: location.pathname}));
           document.head.append(script);
