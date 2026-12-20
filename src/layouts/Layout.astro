@@ -31,16 +31,29 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <footer class="container flex flex-col sm:flex-row gap-4 justify-between py-8 text-sm muted border-t border-[var(--line)] mt-12">
       <p>{profile.name ? `© ${new Date().getFullYear()} ${profile.name}` : 'Academic'}</p>
     </footer>
-    <!-- GoatCounter: configure your registered site code here only. -->
+    <!-- GoatCounter: one tracking request per page, plus read-only article counts. -->
     <script is:inline>
       if (location.protocol === 'https:' && location.hostname === 'manhcuong-2610.github.io') {
-        const script = document.createElement('script');
-        script.src = 'https://gc.zgo.at/count.js';
-        script.async = true;
-        script.setAttribute('data-goatcounter', 'https://manhcuong.goatcounter.com/count');
-        if (!script.getAttribute('data-goatcounter').includes('YOUR-SITE')) {
-          script.setAttribute('data-goatcounter-settings', JSON.stringify({path: location.pathname}));
-          document.head.append(script);
+        const endpoint = 'https://manhcuong.goatcounter.com/count';
+        const path = location.pathname.replace(/\/+$/, '') || '/';
+        const tracker = document.createElement('script');
+        tracker.src = 'https://gc.zgo.at/count.js';
+        tracker.async = true;
+        tracker.setAttribute('data-goatcounter', endpoint);
+        tracker.setAttribute('data-goatcounter-settings', JSON.stringify({ path }));
+        document.head.appendChild(tracker);
+
+        const counters = document.querySelectorAll('[data-article-views]');
+        if (counters.length) {
+          const counterURL = endpoint.replace(/\/count$/, '') + '/counter/' + encodeURIComponent(path) + '.json';
+          fetch(counterURL).then(response => {
+            if (!response.ok) throw new Error('Counter unavailable');
+            return response.json();
+          }).then(data => {
+            if (typeof data.count === 'string' || typeof data.count === 'number') {
+              counters.forEach(el => { el.textContent = String(data.count); });
+            }
+          }).catch(() => { /* Keep the dash until data is available. */ });
         }
       }
     </script>
