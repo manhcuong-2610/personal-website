@@ -8,16 +8,25 @@ const { date, minutes, minutesVi = minutes } = Astro.props;
   <span aria-hidden="true">·</span>
   <span class="meta-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><Text en={`${minutes} min read` } vi={`${minutesVi} phút đọc`}/></span>
   <span aria-hidden="true">·</span>
-  <span class="meta-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="busuanzi_page_pv" aria-live="polite">—</span> <span class="sr-only"><Text en="views" vi="lượt xem"/></span></span>
+  <span class="meta-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span data-article-views aria-live="polite">—</span> <span class="sr-only"><Text en="views" vi="lượt xem"/></span></span>
 </div>
 <script>
-  // Keep local development and previews out of public view counts.
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-  if (!local && location.protocol === 'https:') {
-    const script = document.createElement('script');
-    script.src = 'https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js';
-    script.defer = true;
-    document.head.append(script);
+  // Read only: the shared layout sends the visit once.
+  const tracker = document.querySelector<HTMLScriptElement>('script[data-goatcounter]');
+  const endpoint = tracker?.getAttribute('data-goatcounter');
+  if (endpoint) {
+    const path = location.pathname;
+    const counter = endpoint.replace(/\/count$/, '') + '/counter/' + encodeURIComponent(path) + '.json';
+    fetch(counter).then(response => {
+      if (!response.ok) throw new Error('Counter unavailable');
+      return response.json();
+    }).then(data => {
+      if (typeof data.count === 'string' || typeof data.count === 'number') {
+        document.querySelectorAll('[data-article-views]').forEach(el => {
+          el.textContent = String(data.count);
+        });
+      }
+    }).catch(() => { /* Keep the dash if unavailable. */ });
   }
 </script>
 <style>.article-meta { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; margin-block:16px; }.meta-item { display:inline-flex; align-items:center; gap:6px; } .meta-item svg { flex-shrink:0; }</style>

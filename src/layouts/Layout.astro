@@ -31,6 +31,19 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <footer class="container flex flex-col sm:flex-row gap-4 justify-between py-8 text-sm muted border-t border-[var(--line)] mt-12">
       <p>{profile.name ? `© ${new Date().getFullYear()} ${profile.name}` : 'Academic'}</p>
     </footer>
+    <!-- GoatCounter: configure your registered site code here only. -->
+    <script is:inline>
+      if (location.protocol === 'https:' && location.hostname === 'manhcuong-2610.github.io') {
+        const script = document.createElement('script');
+        script.src = 'https://gc.zgo.at/count.js';
+        script.async = true;
+        script.setAttribute('data-goatcounter', 'https://YOUR-SITE.goatcounter.com/count');
+        if (!script.getAttribute('data-goatcounter').includes('YOUR-SITE')) {
+          script.setAttribute('data-goatcounter-settings', JSON.stringify({path: location.pathname}));
+          document.head.append(script);
+        }
+      }
+    </script>
   </body>
 </html>
 <style>.skip-link { position:fixed; top:-100px; left:16px; z-index:100; padding:10px 20px; background:var(--navy); color:var(--bg); } .skip-link:focus { top:16px; } main { min-height:65vh; }</style>
